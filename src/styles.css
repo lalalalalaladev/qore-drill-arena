@@ -1,0 +1,215 @@
+:root {
+  color-scheme: dark;
+  --bg: #0d0b14;
+  --panel: #151221;
+  --panel-alt: #100e19;
+  --border: #2a243d;
+  --text: #f3f1ff;
+  --muted: #a19bb8;
+  --crimson: #f43f5e;
+  --cobalt: #38bdf8;
+  --emerald: #22c55e;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: "Inter", "Segoe UI", system-ui, sans-serif;
+  background: radial-gradient(circle at top right, #231836 0%, var(--bg) 58%);
+  color: var(--text);
+  min-height: 100vh;
+}
+
+.shell {
+  max-width: 1140px;
+  margin: 0 auto;
+  padding: 24px 20px 44px;
+}
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.emblem {
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #f43f5e, #38bdf8);
+  color: #0d0b14;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+  font-size: 18px;
+}
+
+h1 {
+  margin: 0;
+  font-size: 24px;
+}
+
+h2 {
+  margin: 0 0 12px;
+  font-size: 17px;
+}
+
+.sub {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.arena-banner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 16px 18px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  margin-bottom: 18px;
+}
+
+.banner-idle {
+  background: rgba(56, 189, 248, 0.08);
+  border-color: rgba(56, 189, 248, 0.35);
+}
+
+.banner-breached {
+  background: rgba(244, 63, 94, 0.14);
+  border-color: rgba(244, 63, 94, 0.55);
+}
+
+.banner-defended {
+  background: rgba(56, 189, 248, 0.14);
+  border-color: rgba(56, 189, 248, 0.55);
+}
+
+.banner-signed {
+  background: rgba(34, 197, 94, 0.14);
+  border-color: rgba(34, 197, 94, 0.55);
+}
+
+.banner-desc {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: #e2ddf5;
+}
+
+.btn-group {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+button {
+  border: none;
+  border-radius: 8px;
+  padding: 9px 13px;
+  font-weight: 600;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.btn-crimson {
+  background: var(--crimson);
+  color: #fff;
+}
+
+.btn-cobalt {
+  background: var(--cobalt);
+  color: #082030;
+}
+
+.btn-emerald {
+  background: var(--emerald);
+  color: #052914;
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+  gap: 18px;
+}
+
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 18px;
+}
+
+.kv,
+.telemetry {
+  display: grid;
+  gap: 10px;
+}
+
+.kv > div,
+.layer-box {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--panel-alt);
+  border: 1px solid var(--border);
+  font-size: 13px;
+}
+
+.kv span,
+.layer-box span {
+  color: var(--muted);
+}
+
+.kv code {
+  word-break: break-all;
+  text-align: right;
+}
+
+.layer-box.ok {
+  border-color: rgba(34, 197, 94, 0.5);
+}
+
+.layer-box.blocked {
+  border-color: rgba(244, 63, 94, 0.5);
+}
+
+.input-label {
+  display: grid;
+  gap: 6px;
+  margin-top: 14px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+input {
+  width: 100%;
+  background: var(--panel-alt);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 9px 11px;
+  color: var(--text);
+  font-size: 13px;
+}
