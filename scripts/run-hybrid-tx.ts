@@ -7,8 +7,13 @@
  * Usage:
  *   QORE_MNEMONIC="word1 word2 ..." npx tsx scripts/run-hybrid-tx.ts
  */
-import { createClient, TxClient, deriveUnifiedAccount } from "@qorechain/sdk";
-import { DirectSecp256k1HdWallet } from "@cosmjs/proto-signing";
+import {
+  createClient,
+  EthNativeSigner,
+  deriveUnifiedAccount,
+  getJson,
+} from "@qorechain/sdk";
+import { StargateClient } from "@cosmjs/stargate";
 import {
   createDrillWallet,
   runHybridDefenseDrill,
@@ -44,19 +49,22 @@ async function main() {
       evmRpc: "https://evm-testnet.qore.host",
     },
   });
-  // Wallet has a registered PQC key on-chain, so its txs must be hybrid-signed
-  // (secp256k1 + ML-DSA-87). The PQC keypair is derived from the same mnemonic.
+  // The QoreX wallet is a unified eth-native account (60' path, keccak address):
+  // cosmjs's standard signer derives the wrong (118'/ripemd160) address, so use
+  // the SDK's EthNativeSigner, which signs eth_secp256k1 + hybrid (ML-DSA-87).
   const acc = await deriveUnifiedAccount(mnemonic);
-  const signer = await DirectSecp256k1HdWallet.fromMnemonic(mnemonic, {
-    prefix: "qor",
+  const address = acc.cosmos;
+  const transport = await StargateClient.connect(sdk.network.endpoints.rpc);
+  const chainId = await transport.getChainId();
+  const auth = (await getJson(
+    `https://api-testnet.qore.host/cosmos/auth/v1beta1/accounts/${address}`,
+  )) as { account: { account_number: string; sequence: string } };
+  const accountNumber = BigInt(auth.account.account_number);
+  const sequence = BigInt(auth.account.sequence);
+  const signer = new EthNativeSigner(acc, {
+    rest: "https://api-testnet.qore.host",
   });
-  const client = await TxClient.connect({
-    rpcEndpoint: sdk.network.endpoints.rpc,
-    signer,
-    pqcKeypair: acc.pqc,
-    rest: sdk.network.endpoints.rest,
-  });
-  const address = client.senderAddress;
+  const fee = { amount: [{ denom: "uqor", amount: "45000" }], gas: "300000" };
   console.log("Broadcast wallet:", address);
   if (address !== "qor147w6st206ypnr39ggxmduqc62pzn3mq8tzt0c6") {
     console.error(
@@ -65,10 +73,17 @@ async function main() {
     process.exit(1);
   }
 
-  const res = await client.bankSend(
+  const res = await signer.bankSend(
+    transport,
     address,
     [{ denom: "uqor", amount: "1000" }],
-    { memo: "QoreDrill Arena: hybrid proof-of-possession drill" },
+    {
+      accountNumber,
+      sequence,
+      chainId,
+      fee,
+      memo: "QoreDrill Arena: hybrid proof-of-possession drill",
+    },
   );
   console.log("Hybrid TxHash:", res.transactionHash, "code:", res.code);
 }
